@@ -1,0 +1,601 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{hyperref}
+\usepackage{tocloft}
+\usepackage{fancyhdr}
+\usepackage{amsmath}
+\usepackage{enumitem}
+
+% Configuration pour le code
+\lstset{
+    language=JavaScript,
+    basicstyle=\footnotesize\ttfamily,
+    breaklines=true,
+    captionpos=b
+}
+
+% En-têtes et pieds de page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyfoot[C]{\thepage}
+
+\title{Rapport de Stage d'Été : Développement d'une Application Backend Freelance}
+\author{Votre Nom \\ Étudiant en Informatique \\ Votre Université}
+\date{Juillet 2024}
+
+\begin{document}
+
+% Page de garde
+\begin{titlepage}
+    \centering
+    \vspace*{\fill}
+    \Huge{Rapport de Stage d'Été}
+    \vspace{1cm}
+    \Large{Développement d'une Application Backend Freelance}
+    \vspace{1.5cm}
+    \Large{Réalisé par : Votre Nom}
+    \vspace{0.5cm}
+    \Large{Étudiant en Informatique \\ Votre Université}
+    \vspace{1cm}
+    \Large{Entreprise : Satoripop \\ Période : Été 2024 \\ Tuteur : Nom du Tuteur}
+    \vspace*{\fill}
+    \includegraphics[width=5cm]{logo_satoripop.png} % Ajoute le logo de Satoripop si tu l'as
+    \vspace{1cm}
+    \Large{[Ville], [Date]}
+\end{titlepage}
+
+% Remerciements
+\newpage
+\section*{Remerciements}
+Je tiens à remercier mon tuteur et toute l'équipe chez Satoripop pour leur encadrement et leur soutien tout au long de ce stage. Merci également à mes professeurs pour leurs conseils. Ce stage m'a permis de découvrir le monde professionnel du développement logiciel.
+
+% Table des matières
+\newpage
+\tableofcontents
+\newpage
+
+% Résumé (Abstract)
+\section{Résumé}
+Ce rapport présente mon stage d'été chez Satoripop, où j'ai contribué au développement d'une application backend pour une plateforme freelance. L'application permet aux clients de publier des offres et aux freelancers de postuler, gérer des projets, communiquer et effectuer des paiements. Le projet utilise Node.js, Express, et MySQL. J'ai réalisé des analyses fonctionnelles, conçu des diagrammes UML, implémenté des modèles de données, et testé les fonctionnalités. Ce stage m'a permis d'acquérir des compétences en développement full-stack et en gestion de projet agile.
+
+% Chapitre 1 : Introduction Générale de l'Application
+\chapter{Chapitre 1 : Introduction Générale de l'Application}
+
+Dans l'ère de l'économie collaborative, les plateformes freelance révolutionnent le recrutement en reliant entreprises et talents indépendants. Développée durant mon stage chez Satoripop, entreprise de solutions digitales et IA fondée en 2014, cette application full-stack freelance offre un système complet pour gérer le cycle des projets : profils utilisateurs, offres de jobs, candidatures, messagerie, paiements et notifications.
+
+Le projet comprend un frontend développé en React Native avec Expo pour une compatibilité mobile et web, et un backend basé sur Node.js, Express.js et MySQL, avec une architecture MVC pour une séparation claire des responsabilités. Contrairement aux concurrents comme Upwork (enchères, frais élevés) ou Fiverr (gigs fixes, tâches simples), cette application privilégie la simplicité : candidatures directes, matching via profils détaillés, et paiements sécurisés.
+
+Le contexte économique, avec la montée du freelancing (50 millions de travailleurs aux États-Unis), justifie ce projet. Il intègre JWT pour l'authentification, bcrypt pour la sécurité, et tests Postman pour la validation. Ce stage m'a permis d'appliquer UML et bonnes pratiques sur le backend, tout en contribuant à l'innovation chez Satoripop.
+
+Les chapitres suivants couvriront l'analyse, la conception et la réalisation du backend de ce projet.
+
+% Chapitre 2 : Analyse et Étude Préliminaire
+\chapter{Chapitre 2 : Analyse et Étude Préliminaire}
+
+\section{Contexte du Stage et Objectifs}
+\subsection{Contexte du Stage}
+Pendant ce stage d'été chez Satoripop, entreprise spécialisée dans les solutions digitales et l'IA depuis 2014, j'ai été intégré à l'équipe de développement pour travailler sur une application backend freelance. L'objectif était de créer un système robuste pour connecter clients et freelancers.
+\subsection{Objectifs du Stage}
+- Analyser les besoins fonctionnels.
+- Concevoir l'architecture.
+- Implémenter les modèles de données.
+- Développer des API REST.
+- Tester et valider le système.
+\subsection{Méthodologie Utilisée}
+Nous avons suivi une approche agile avec des sprints hebdomadaires, utilisant Git pour le versioning et Postman pour les tests API. J'ai documenté chaque étape via des diagrammes PlantUML.
+
+\section{Présentation de l'Entreprise}
+\subsection{Historique et Mission}
+Satoripop, fondée en 2014, est une entreprise de 83 employés spécialisée dans les solutions digitales, l'IA et le développement logiciel. Sa mission est d'aider les entreprises à transformer leurs opérations via la technologie. Elle offre des services comme le développement personnalisé, la gestion de données, et les solutions IA.
+\subsection{Structure et Équipe}
+L'entreprise est organisée en équipes transversales (développement, design, IA). J'ai travaillé dans l'équipe backend, composée de plusieurs développeurs expérimentés.
+\subsection{Projets Similaires}
+Satoripop a réalisé des projets pour des startups et entreprises, comme des applications de gestion ou des plateformes e-commerce. Mon projet s'inscrit dans cette lignée en créant une plateforme de freelance.
+
+\section{Présentation du Projet}
+\subsection{Description Générale}
+L'application freelance est un backend Node.js/Express connecté à une base MySQL. Elle gère les utilisateurs (clients et freelancers), les profils, les offres de jobs, les candidatures, les messages, les paiements, et les notifications.
+\subsection{Besoins Fonctionnels}
+- Gestion des comptes utilisateurs.
+- Publication et recherche d'offres.
+- Processus de candidature.
+- Communication via messagerie.
+- Gestion des paiements et projets.
+\subsection{Contraintes Techniques}
+Utilisation de JWT pour l'authentification, sécurisation des données, et optimisation des requêtes SQL pour la performance.
+
+\section{Analyse Fonctionnelle}
+\subsection{Acteurs et Cas d'Utilisation}
+Les acteurs principaux sont le Freelancer et le Client. Voici le diagramme de cas d'utilisation (réalisé avec PlantUML pour un rendu "fait main") :
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\textwidth]{use_case_diagram.png}
+    \caption{Diagramme de cas d'utilisation de l'application freelance}
+\end{figure}
+
+% (Ajoute ici le code PlantUML : sauvegarde en .puml et génère le PNG)
+% @startuml
+% actor Freelancer as F
+% actor Client as C
+%
+% rectangle "Application Freelance" {
+%   usecase "S'inscrire" as UC1
+%   usecase "Se connecter" as UC2
+%   usecase "Publier une offre" as UC3
+%   usecase "Postuler à une offre" as UC4
+%   usecase "Envoyer un message" as UC5
+%   usecase "Effectuer un paiement" as UC6
+%   usecase "Recevoir une notification" as UC7
+% }
+%
+% F --> UC1
+% C --> UC1
+% F --> UC2
+% C --> UC2
+% C --> UC3
+% F --> UC4
+% F --> UC5
+% C --> UC5
+% C --> UC6
+% F --> UC7
+% C --> UC7
+% @enduml
+
+\subsection{Scénarios Détaillés}
+Pour chaque cas d'utilisation, décris un scénario (ex. : "Le freelancer se connecte en entrant email/mot de passe..."). Cela peut prendre plusieurs pages.
+
+\section{Étude de Marché : Comparaison avec les Concurrents}
+\subsection{Plateformes Concurrentes Principales}
+Dans le secteur des plateformes freelance, trois acteurs majeurs dominent : Upwork, Fiverr et Freelancer.com. Voici une analyse comparative basée sur leurs fonctionnalités, avantages et inconvénients.
+
+\subsubsection{Upwork}
+Upwork est une plateforme basée sur un système d'enchères où les clients publient des offres et les freelancers soumettent des propositions. Elle offre des paiements par heure ou fixes, avec un système d'escrow pour sécuriser les transactions. Les frais sont de 5\% pour le plan Basic et 10\% pour Business Plus. Avantages : Accès à un large pool de talents, outils de collaboration (ex. : suivi de temps), fonctionnalités IA pour matcher les projets. Inconvénients : Frais élevés, compétition intense due au système d'enchères.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{upwork_screenshot.png}
+    \caption{Capture d'écran de la page d'accueil d'Upwork}
+\end{figure}
+
+\subsubsection{Fiverr}
+Fiverr fonctionne sur un modèle de "gigs" où les freelancers proposent des services à prix fixes (souvent bas). Pas d'enchères, mais des catégories spécifiques. Paiements sécurisés via escrow. Avantages : Simplicité, rapidité pour des tâches simples, confiance des grandes marques (Meta, Google). Inconvénients : Moins adapté aux projets complexes ou longs termes, qualité variable due aux prix bas.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{fiverr_screenshot.png}
+    \caption{Capture d'écran de la page d'accueil de Fiverr}
+\end{figure}
+
+\subsubsection{Freelancer.com}
+Similaire à Upwork, avec enchères, concours pour des projets créatifs, et paiements par milestones. Avantages : Grande communauté globale, outils de gestion de projet, API disponible. Inconvénients : Interface encombrée, frais cachés, risques de fraudes dus à la taille.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\textwidth]{freelancer_screenshot.png}
+    \caption{Capture d'écran de la page d'accueil de Freelancer.com}
+\end{figure}
+
+\subsection{Positionnement de Notre Application}
+Notre application se distingue par une approche plus directe : les clients publient des offres, les freelancers postulent directement sans enchères, réduisant la complexité. Elle intègre des profils détaillés pour un meilleur matching, une messagerie intégrée sécurisée, et des paiements simplifiés. Avantages par rapport aux concurrents : Pas de frais pour les utilisateurs (monétisation via commissions futures), interface plus intuitive pour les petits projets, focus sur la sécurité et la simplicité. Cela la rend idéale pour les PME cherchant des freelancers locaux ou spécialisés sans les coûts élevés d'Upwork ou la rigidité de Fiverr.
+
+\section{Points Clés pour le Rapport}
+À la fin de ce chapitre, voici les points essentiels à retenir pour la suite du rapport :
+- Objectifs : Analyser, concevoir, implémenter et tester.
+- Méthodologie : Agile, outils Git et Postman.
+- Concurrents : Upwork (enchères), Fiverr (gigs fixes), Freelancer.com (concours).
+- Avantages de notre app : Simplicité, sécurité, pas de frais.
+
+% Chapitre 2 : Analyse Conceptuelle et Diagrammes
+\chapter{Chapitre 2 : Analyse Conceptuelle et Diagrammes}
+
+\section{Analyse Technique}
+\subsection{Technologies Utilisées}
+- Backend : Node.js, Express.js.
+- Base de Données : MySQL avec pool de connexions.
+- Authentification : JWT.
+- Autres : Bcrypt pour le hashing, etc.
+\subsection{Architecture}
+Décris l'architecture MVC : routes, contrôleurs, modèles. Ajoute un diagramme de classes si possible.
+
+\section{Conception}
+\subsection{Modèle de Données}
+Présente les tables (users, jobs, applications, etc.) avec schémas ER.
+\subsection{Diagrammes UML}
+En plus du diagramme de cas d'utilisation, ajoute des diagrammes de séquence pour les interactions clés.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\textwidth]{class_diagram.png}
+    \caption{Diagramme de classes UML}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\textwidth]{sequence_diagram.png}
+    \caption{Diagramme de séquence pour la publication d'une offre}
+\end{figure}
+
+% Chapitre 3 : Réalisation et Détails d'Implémentation
+\chapter{Chapitre 3 : Réalisation et Détails d'Implémentation}
+
+\section{Implémentation}
+\subsection{Implémentation des Modèles}
+Montre des extraits de code, ex. :
+
+\begin{lstlisting}[caption=Modèle Profile.js]
+const pool = require('../db');
+
+class Profile {
+  static async update(userId, profileData) {
+    const { bio, skills } = profileData;
+    await pool.query(
+      'UPDATE users SET bio = ?, skills = ? WHERE id = ?',
+      [bio, skills, userId]
+    );
+  }
+
+  static async findByUserId(userId) {
+    const [rows] = await pool.query('SELECT * FROM users WHERE id = ?', [userId]);
+    return rows[0];
+  }
+}
+
+module.exports = Profile;
+\end{lstlisting}
+
+Voici le modèle User.js pour la gestion des utilisateurs :
+
+\begin{lstlisting}[caption=Modèle User.js]
+const pool = require('../db');
+const bcrypt = require('bcryptjs');
+
+class User {
+  static async create(name, email, password, role) {
+    try {
+      console.log('Hashing password...');
+      const hashedPassword = await bcrypt.hash(password, 10);
+
+      console.log('Executing database query...');
+      const [result] = await pool.query(
+        'INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)',
+        [name, email, hashedPassword, role]
+      );
+
+      console.log('Database insert result:', result);
+      return result.insertId;
+    } catch (error) {
+      console.error('User.create error:', error);
+      throw error;
+    }
+  }
+
+  static async findByEmail(email) {
+    const [rows] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
+    return rows[0];
+  }
+
+  // Prefer this when role is provided to avoid ambiguity with duplicate emails
+  static async findByEmailAndRole(email, role) {
+    const [rows] = await pool.query(
+      'SELECT * FROM users WHERE email = ? AND role = ? ORDER BY createdAt DESC LIMIT 1',
+      [email, role]
+    );
+    return rows[0];
+  }
+}
+
+module.exports = User;
+\end{lstlisting}
+
+Voici le modèle Job.js pour les offres de travail :
+
+\begin{lstlisting}[caption=Modèle Job.js]
+const pool = require('../db');
+
+class Job {
+  static async create(jobData) {
+    const { title, description, budget, clientId } = jobData;
+    const sql = 'INSERT INTO jobs (title, description, budget, clientId) VALUES (?, ?, ?, ?)';
+    const params = [title, description, budget, clientId];
+    console.log('[Job.create] SQL:', sql, '\nparams:', params);
+    const [result] = await pool.query(sql, params);
+    return result.insertId;
+  }
+
+  static async findAll() {
+    const [rows] = await pool.query('SELECT * FROM jobs');
+    return rows;
+  }
+
+  static async findById(id) {
+    const [rows] = await pool.query('SELECT * FROM jobs WHERE id = ?', [id]);
+    return rows[0];
+  }
+
+  static async findByClientId(clientId) {
+    const [rows] = await pool.query('SELECT * FROM jobs WHERE clientId = ?', [clientId]);
+    return rows;
+  }
+}
+
+module.exports = Job;
+\end{lstlisting}
+
+Voici le modèle Application.js pour les candidatures :
+
+\begin{lstlisting}[caption=Modèle Application.js]
+const pool = require('../db');
+
+class Application {
+  static async create(applicationData) {
+    const { jobId, freelancerId, proposal } = applicationData;
+    const [result] = await pool.query(
+      'INSERT INTO applications (job_id, freelancer_id, proposal) VALUES (?, ?, ?)',
+      [jobId, freelancerId, proposal]
+    );
+    return result.insertId;
+  }
+
+  static async findByFreelancerId(freelancerId) {
+    const [rows] = await pool.query('SELECT * FROM applications WHERE freelancer_id = ?', [freelancerId]);
+    return rows;
+  }
+}
+
+module.exports = Application;
+\end{lstlisting}
+
+Cela illustre l'implémentation des modèles principaux, avec gestion des requêtes asynchrones et erreurs.
+
+\subsection{Implémentation des Contrôleurs}
+Les contrôleurs gèrent la logique métier. Voici le contrôleur d'authentification :
+
+\begin{lstlisting}[caption=Contrôleur authController.js]
+const User = require('../User');
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
+
+const register = async (req, res) => {
+  try {
+    console.log('Registration attempt:', req.body);
+    const { name, email, password, role, userType } = req.body;
+
+    // Normalize/trim inputs
+    const trimmedName = typeof name === 'string' ? name.trim() : name;
+    const trimmedEmail = typeof email === 'string' ? email.trim() : email;
+    const trimmedPassword = typeof password === 'string' ? password : password;
+    // Accept role from either 'role' or 'userType' to be robust to different clients
+    const roleInput = (typeof role === 'string' && role) ? role : (typeof userType === 'string' ? userType : null);
+    const normalizedRole = typeof roleInput === 'string' ? roleInput.toLowerCase().trim() : roleInput;
+    
+    // Validate required fields
+    if (!trimmedName || !trimmedEmail || !trimmedPassword || !normalizedRole) {
+      return res.status(400).json({ 
+        error: 'Missing required fields',
+        required: ['name', 'email', 'password', 'role'],
+        received: { name: !!trimmedName, email: !!trimmedEmail, password: !!trimmedPassword, role: !!normalizedRole }
+      });
+    }
+    
+    // Validate role
+    if (!['client', 'freelancer'].includes(normalizedRole)) {
+      return res.status(400).json({ 
+        error: 'Invalid role. Must be either "client" or "freelancer"'
+      });
+    }
+    
+    console.log('Creating user...');
+    const userId = await User.create(trimmedName, trimmedEmail, trimmedPassword, normalizedRole);
+    console.log('User created with ID:', userId);
+    
+    const token = jwt.sign({ id: userId, role: normalizedRole }, 'your_jwt_secret', { expiresIn: '1h' });
+    res.status(201).json({ 
+      token,
+      user: {
+        id: userId,
+        name: trimmedName,
+        email: trimmedEmail,
+        role: normalizedRole,
+      }
+    });
+  } catch (error) {
+    console.error('Registration error:', error);
+    
+    // Handle duplicate email error
+    if (error.code === 'ER_DUP_ENTRY') {
+      return res.status(400).json({ 
+        error: 'Email already exists. Please use a different email address.'
+      });
+    }
+    
+    res.status(500).json({ 
+      error: error.message,
+      code: error.code,
+      sqlState: error.sqlState
+    });
+  }
+};
+
+const login = async (req, res) => {
+  try {
+    const { email, password, role } = req.body;
+    
+    // Validate required fields - role is now optional
+    if (!email || !password) {
+      return res.status(400).json({ 
+        error: 'Missing required fields',
+        required: ['email', 'password']
+      });
+    }
+    
+    // First, try to find user by email only
+    const user = await User.findByEmail(email);
+    
+    // Check if user exists
+    if (!user) {
+      return res.status(404).json({ 
+        error: 'Account not found',
+        message: 'No account found with this email address. Please create an account first.',
+        code: 'USER_NOT_FOUND'
+      });
+    }
+    
+    // Check password
+    if (!(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({ 
+        error: 'Invalid password',
+        message: 'The password you entered is incorrect. Please try again.',
+        code: 'INVALID_PASSWORD'
+      });
+    }
+    
+    // If role was provided, check if it matches (for backward compatibility)
+    if (role && user.role !== role) {
+      return res.status(403).json({ 
+        error: `This account is registered as a ${user.role}. Please select the correct role or create a new account.`
+      });
+    }
+    
+    const token = jwt.sign({ id: user.id, role: user.role }, 'your_jwt_secret', { expiresIn: '1h' });
+    res.status(200).json({ 
+      token, 
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+module.exports = { register, login };
+\end{lstlisting}
+
+\subsection{Configuration du Serveur}
+Le serveur principal server.js configure Express avec les middlewares et routes :
+
+\begin{lstlisting}[caption=Serveur server.js]
+const express = require('express');
+const bodyParser = require('body-parser');
+const cors = require('cors');
+const path = require('path');
+const fs = require('fs');
+
+const authRoutes = require('./models/Controllers/Routes/authRoutes');
+const jobRoutes = require('./models/Controllers/Routes/jobRoutes');
+const applicationRoutes = require('./models/Controllers/Routes/applicationRoutes');
+const messageRoutes = require('./models/Controllers/Routes/messageRoutes');
+const notificationRoutes = require('./models/Controllers/Routes/notificationRoutes');
+const paymentRoutes = require('./models/Controllers/Routes/paymentRoutes');
+const profileRoutes = require('./models/Controllers/Routes/profileRoutes');
+
+const app = express();
+const port = process.env.PORT || 5000;
+
+// Middlewares
+app.use(cors());
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true })); // Support form submissions from clients
+
+// API routes
+app.use('/api/auth', authRoutes);
+app.use('/api/jobs', jobRoutes);
+app.use('/api/applications', applicationRoutes);
+app.use('/api/messages', messageRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/payments', paymentRoutes);
+app.use('/api/profile', profileRoutes);
+
+// Serve frontend build (web) if available
+const candidateBuildDirs = [
+  path.join(__dirname, 'frontend', 'dist'),
+  path.join(__dirname, 'frontend', 'web-build'),
+  path.join(__dirname, 'web-build'),
+  path.join(__dirname, 'dist'),
+];
+const buildDir = candidateBuildDirs.find((p) => fs.existsSync(p));
+
+if (buildDir) {
+  console.log('Serving frontend from:', buildDir);
+  app.use(express.static(buildDir));
+  // SPA fallback for non-API routes
+  app.get('*', (req, res) => {
+    if (req.path.startsWith('/api/')) return res.status(404).end();
+    res.sendFile(path.join(buildDir, 'index.html'));
+  });
+} else {
+  console.log('No frontend build found. Skipping static serve.');
+}
+
+// Simple health check endpoint for connectivity testing
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', time: new Date().toISOString() });
+});
+
+app.listen(port, '0.0.0.0', () => {
+  console.log(`Server is running on port: ${port}`);
+});
+\end{lstlisting}
+
+\subsection{API Endpoints}
+Les principales routes API incluent :
+- POST /api/auth/register : Inscription d'un utilisateur.
+- POST /api/auth/login : Connexion.
+- GET /api/jobs : Récupération des offres.
+- POST /api/jobs : Création d'une offre.
+- Etc. (liste complète dans les routes).
+
+\section{Tests et Validation}
+\subsection{Tests Unitaires}
+Décris les tests avec Jest ou Mocha.
+\subsection{Tests d'Intégration}
+Utilisation de Postman pour valider les API.
+\subsection{Problèmes Rencontrés}
+Mentions des bugs et solutions (ex. : gestion des erreurs SQL).
+
+% Conclusion Générale
+\chapter{Conclusion Générale}
+
+\section{Bilan du Stage}
+J'ai acquis des compétences en développement backend, UML, et travail en équipe. Le projet a été livré avec succès.
+
+\section{Perspectives}
+Améliorations futures : ajout de reviews, intégration IA pour recommandations.
+
+\section{Apports Personnels}
+Ce stage m'a confirmé mon intérêt pour le développement logiciel.
+
+% Bibliographie
+\newpage
+\section{Bibliographie}
+\begin{enumerate}
+    \item Site de Satoripop : \url{https://www.satoripop.com}
+    \item Documentation Node.js : \url{https://nodejs.org}
+    \item PlantUML : \url{https://plantuml.com}
+    \item Upwork : \url{https://www.upwork.com}
+    \item Fiverr : \url{https://www.fiverr.com}
+    \item Freelancer.com : \url{https://www.freelancer.com}
+\end{enumerate}
+
+% Annexes
+\appendix
+\chapter{Annexes}
+\section{Code Source Complet}
+Ajoute des listings pour les fichiers clés.
+\section{Diagrammes Supplémentaires}
+Autres diagrammes PlantUML.
+\section{Captures d'Écran}
+Screenshots de l'application en action.
+
+\end{document}
